@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>To My Wifey</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Jacquard+12&family=Pixelify+Sans:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#050205;--blood:#c8102e;--wine:#5a0a1c;--bone:#f1e6dc;--gold:#d9a441;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0;background:var(--ink);color:var(--bone);font-family:"Pixelify Sans","Courier New",monospace;overflow:hidden}
+canvas{position:fixed;inset:0;width:100%;height:100%;image-rendering:pixelated}
+.stage{position:relative;z-index:2;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:16px;gap:14px}
+.kicker{position:absolute;top:8vh;left:0;right:0;font-size:clamp(16px,4.5vw,24px);color:var(--blood);letter-spacing:.12em}
+h1{font-family:"Jacquard 12","Times New Roman",serif;font-weight:400;margin:0;font-size:clamp(56px,17vw,150px);line-height:.9;color:var(--bone);
+text-shadow:4px 4px 0 var(--blood),8px 8px 0 var(--wine);animation:flick 6s steps(1) infinite}
+@keyframes flick{0%,92%,96%,100%{opacity:1}93%{opacity:.35}95%{opacity:.8}}
+.blurb{max-width:34ch;font-size:clamp(14px,3.6vw,18px);line-height:1.5;margin:0;color:#d9c9bd}
+.tags{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;max-width:520px}
+.tags span{border:2px solid var(--blood);padding:3px 8px;font-size:13px;background:rgba(90,10,28,.55)}
+.spice{font-size:14px;color:var(--gold)}
+.spice b{display:inline-block;width:14px;height:14px;background:var(--blood);margin:0 2px;box-shadow:inset -3px -3px 0 var(--wine)}
+button{font:inherit;touch-action:manipulation;font-weight:600;font-size:18px;color:var(--bone);background:var(--blood);border:0;padding:12px 22px;cursor:pointer;
+box-shadow:4px 4px 0 var(--wine),inset -4px -4px 0 rgba(0,0,0,.25)}
+button:hover,button:focus-visible{background:#e0183b;outline:2px solid var(--gold);outline-offset:3px}
+button:active{transform:translate(3px,3px);box-shadow:1px 1px 0 var(--wine)}
+.modal{position:fixed;inset:0;z-index:5;background:rgba(5,2,5,.92);display:none;align-items:center;justify-content:center;padding:calc(20px + env(safe-area-inset-top,0px)) 20px calc(20px + env(safe-area-inset-bottom,0px))}
+.modal.on{display:flex}
+.box{max-width:420px;border:4px solid var(--blood);background:var(--ink);padding:22px;box-shadow:8px 8px 0 var(--wine);text-align:left}
+.box h2{font-family:"Jacquard 12",serif;font-weight:400;font-size:40px;margin:0 0 10px;color:var(--blood)}
+.box p,.box li{line-height:1.55;font-size:16px}
+.box ul{padding-left:20px;margin:8px 0 16px}
+.bar{height:18px;border:2px solid var(--bone);margin:12px 0 6px}
+.bar i{display:block;height:100%;width:0;background:var(--blood)}
+.hide{display:none}
+#ck{flex-direction:column;gap:16px;text-align:center}
+#ck canvas{position:static;width:min(82vw,340px,50vh);height:auto;image-rendering:pixelated}
+#ck h2{font-family:"Jacquard 12",serif;font-weight:400;font-size:clamp(38px,10vw,58px);margin:0;color:var(--bone);text-shadow:3px 3px 0 var(--blood)}
+#ck p{margin:0;max-width:30ch;font-size:17px}
+#q,#q2{flex-direction:column;gap:18px;text-align:center}
+#q h2,#q2 h2{font-family:"Jacquard 12",serif;font-weight:400;font-size:clamp(34px,9vw,52px);line-height:1;margin:0;max-width:16ch;color:var(--bone);text-shadow:3px 3px 0 var(--blood)}
+#q p,#q2 p{margin:0;font-size:17px;min-height:1.5em}
+.yn{display:flex;gap:22px;justify-content:center;margin-top:10px}
+#no,#no2{transition:transform .45s ease-in}
+#q2 h2{font-family:"Pixelify Sans",monospace;font-weight:600;font-size:clamp(22px,6vw,34px);max-width:22ch;line-height:1.2}
+#q2 canvas{position:absolute;top:0;left:0;width:100%;height:45vh;pointer-events:none;image-rendering:pixelated}
+
+@media (prefers-reduced-motion:reduce){h1{animation:none}}
+</style>
+</head>
+<body>
+<canvas id="c" aria-hidden="true"></canvas>
+<audio id="bgm" src="music.mp3" loop preload="auto"></audio>
+<main class="stage">
+  <div class="kicker">HAPPY BIRTHDAY</div>
+  <h1>TO MY WIFEY</h1>
+  
+  
+  
+  <button id="open">OPEN</button>
+</main>
+
+<div class="modal" id="q" role="dialog" aria-modal="true" aria-labelledby="qt">
+  <h2 id="qt">Do I still think you’re dumb?</h2>
+  <p id="qmsg">Be honest.</p>
+  <div class="yn"><button id="no">YES</button><button id="yes">NO</button></div>
+</div>
+
+<div class="modal" id="q2" role="dialog" aria-modal="true" aria-labelledby="qt2">
+  <canvas id="bloodc" aria-hidden="true"></canvas>
+  <h2 id="qt2">Is it too late to lock you into a blood pact where you legally have to be my favorite person forever?</h2>
+  <p id="qmsg2"></p>
+  <div class="yn"><button id="yes2">YES</button><button id="no2">NO</button></div>
+</div>
+
+<div class="modal" id="ck" role="dialog" aria-modal="true" aria-labelledby="ckt">
+  <h2 id="ckt">Make a wish</h2>
+  <canvas id="cakec" width="60" height="50" role="img" aria-label="A black pixel cake with five lit candles"></canvas>
+  <p id="ckmsg">Five candles. One wish. No pressure.</p>
+  <button id="blow">Blow out the candles</button>
+  
+</div>
+
+<div class="modal" id="ch" role="dialog" aria-modal="true" aria-labelledby="cht">
+  <div class="box" style="max-height:86vh;max-height:calc(100dvh - 90px);overflow:auto"><h2 id="cht">Happy birthday, honey</h2><p>In English we say that unity is cohesion, for us it is adhesion…because of our diff diversities but still on the same page. Made me embrace diversities actually…making me change…for the better or worse… we are gonna have to find it out in the long run🙃. But all thanks to you. How I came to be this locked in with you I don’t know, but I am glad it happened. I believe we might be living in a matrix. One of the crazy things I believe in. But it there is a glitch in this one, I don’t want it fixed.😎</p><p>To be honest, u r like my fav distraction given that we haven’t meant irl and we never go silent like most of my convos end up. You are sweet and not at the seim time buh I still cant believe u can be in someone nightmare but I guess we r not compatible with everyone…but for us… we r complementary. You the best thing that has happened to me for the past year and I wanted to let u know that.😊</p><p>Today we cross path…yet again….i declare u not a minor😭</p><p>Happy Birthday wifey💖</p><p>XOXO Jonaa…</p><button id="back">Make a wish</button></div>
+</div>
+
+<div class="modal" id="warn" role="dialog" aria-modal="true" aria-labelledby="wt">
+  <div class="box">
+    <h2 id="wt">Content warning</h2>
+    <p>This birthday contains:</p>
+    <ul><li>Excessive love</li><li>Unhinged laughter</li><li>Confessions (not that kind tho)</li><li>Cake</li></ul>
+    <button id="accept">I accept the consequences</button>
+    <div id="load" class="hide">
+      <div class="bar"><i id="fill"></i></div>
+      <p id="msg">Summoning the mafia boss husband... 0%</p>
+      <button id="turn" class="hide">Continue</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const cv=document.getElementById('c'),ctx=cv.getContext('2d');
+const P=6;let W,H,embers=[];
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function size(){W=Math.ceil(innerWidth/P);H=Math.ceil(innerHeight/P);cv.width=W;cv.height=H;
+embers=Array.from({length:Math.max(40,Math.floor(W*H/160))},()=>({x:Math.random()*W|0,y:Math.random()*H,v:.08+Math.random()*.25,c:Math.random()<.7?'#c8102e':'#d9a441'}));}
+size();addEventListener('resize',size);
+const bands=['#050205','#0b0308','#12040b','#1b0510','#26071a'];
+function castle(){
+  const base=H, cx=W*0.5;
+  ctx.fillStyle='#000';
+  const rects=[[-26,12,52,12],[-26,18,8,0],[-8,26,16,0],[18,18,8,0],[-34,8,10,0],[24,8,10,0],[-4,34,8,0]];
+  ctx.fillRect(0,base-8,W,8);
+  rects.forEach(([x,h,w])=>{ctx.fillRect(Math.round(cx+x),base-8-h,w||0,h)});
+  ctx.fillRect(Math.round(cx-30),base-8-22,60,22);
+  [[-30,30],[-18,36],[-4,44],[10,36],[22,30]].forEach(([x,h])=>{ctx.fillRect(Math.round(cx+x),base-8-h,8,h);ctx.fillRect(Math.round(cx+x)-1,base-8-h-2,10,2)});
+  ctx.fillStyle='#c8102e';
+  [[-14,14],[0,22],[14,14]].forEach(([x,y])=>ctx.fillRect(Math.round(cx+x),base-8-y,2,3));
+}
+function frame(){
+  const bh=Math.ceil(H/bands.length);
+  bands.forEach((c,i)=>{ctx.fillStyle=c;ctx.fillRect(0,i*bh,W,bh)});
+  const mx=Math.round(W*0.5),my=Math.round(H*0.3),r=Math.max(9,Math.min(16,W/9|0));
+  for(let y=-r;y<=r;y++)for(let x=-r;x<=r;x++){
+    const d=x*x+y*y;
+    if(d<=r*r){ctx.fillStyle=d<(r-2)*(r-2)&&((x+y)%7!==0)?'#c8102e':'#8e0b22';ctx.fillRect(mx+x,my+y,1,1)}
+  }
+  ctx.fillStyle='#5a0a1c';ctx.fillRect(mx-r/2|0,my-r/3|0,3,2);ctx.fillRect(mx+r/4|0,my+r/4|0,2,2);
+  castle();
+  embers.forEach(e=>{ctx.fillStyle=e.c;ctx.fillRect(e.x|0,e.y|0,1,1);if(!reduce){e.y+=e.v;e.x+=Math.sin(e.y/6)*.05;if(e.y>H){e.y=-1;e.x=Math.random()*W|0}}});
+  if(!reduce)requestAnimationFrame(frame);
+}
+frame();
+const bgm=document.getElementById('bgm');let bgmOn=false;
+function startBgm(){if(bgmOn)return;bgmOn=true;bgm.volume=.6;const p=bgm.play();if(p)p.catch(()=>{bgmOn=false})}
+['pointerdown','keydown'].forEach(ev=>addEventListener(ev,startBgm));
+const warn=document.getElementById('warn');
+document.getElementById('open').onclick=()=>{warn.classList.add('on');document.getElementById('accept').focus()};
+const turn=document.getElementById('turn'),ch=document.getElementById('ch'),acc=document.getElementById('accept');
+const ck=document.getElementById('ck'),blow=document.getElementById('blow'),ckm=document.getElementById('ckmsg'),kx=document.getElementById('cakec').getContext('2d');
+let lit=[1,1,1,1,1],smoke=[];
+function drawCake(){
+ kx.clearRect(0,0,60,50);
+ const R=(c,a,b,w,h)=>{kx.fillStyle=c;kx.fillRect(a,b,w,h)};
+ R('#d9a441',3,45,54,2);
+ R('#7a1030',7,31,46,14);R('#2b0f1c',8,32,44,13);R('#c8102e',8,32,44,3);
+ [[10,3],[16,6],[24,4],[31,7],[38,3],[45,5]].forEach(([a,l])=>R('#c8102e',a,35,2,l));
+ R('#7a1030',13,21,34,11);R('#2b0f1c',14,22,32,10);R('#c8102e',14,22,32,3);
+ [[16,4],[22,6],[29,3],[36,5],[42,4]].forEach(([a,l])=>R('#c8102e',a,25,2,l));
+ [17,23,29,35,41].forEach((a,i)=>{R('#f1e6dc',a,15,2,7);R('#d9a441',a,17,2,1);R('#d9a441',a,19,2,1);
+  if(lit[i]){const f=(Math.floor(performance.now()/180)+i)%2;R('#d9a441',a,11+f,2,3);R('#ff6a3d',a,12+f,2,1)}});
+ smoke.forEach(s=>R('#7a6a72',s.x,s.y|0,1,1));
+}
+function loopCake(){drawCake();smoke.forEach(s=>{s.y-=.15});smoke=smoke.filter(s=>s.y>0);if(ck.classList.contains('on'))requestAnimationFrame(loopCake)}
+function resetCake(){lit=[1,1,1,1,1];smoke=[];ckm.textContent='Five candles. One wish. No pressure.';blow.classList.remove('hide')}
+blow.onclick=()=>{blow.classList.add('hide');ckm.textContent='Make a wish...';[0,1,2,3,4].forEach(i=>setTimeout(()=>{lit[i]=0;for(let k=0;k<4;k++)smoke.push({x:17+i*6+(k%2),y:11-k*2});if(i===4){ckm.textContent='Happy birthday, wifey.'}},500+i*350))};
+
+const q=document.getElementById('q'),yes=document.getElementById('yes'),no=document.getElementById('no'),qm=document.getElementById('qmsg');
+let nn=0,base=0;const qlines=['Wrong answer.','Not so sure about that.','The answer is no.','Are you sure?','I win.'];
+function resetQ(){nn=0;base=0;no.style.transform='';no.style.visibility='';qm.textContent='Be honest.'}
+no.onclick=()=>{if(!nn)base=no.getBoundingClientRect().top;nn++;const step=(innerHeight-base)/4.2;no.style.transform='translateY('+(nn*step)+'px)';
+ qm.textContent=qlines[Math.min(nn-1,4)];if(nn>=5)setTimeout(()=>{no.style.visibility='hidden'},500)};
+const q2=document.getElementById('q2'),y2=document.getElementById('yes2'),n2=document.getElementById('no2'),qm2=document.getElementById('qmsg2'),bc=document.getElementById('bloodc'),bx=bc.getContext('2d');
+let m2=0,b2=0,drips=[],drops=[];const qlines2=['Wrong answer.','Not so sure about that.','The answer is yes.','Are you sure?','I win.'];
+function resetQ2(){m2=0;b2=0;n2.style.transform='';n2.style.visibility='';qm2.textContent=''}
+n2.onclick=()=>{if(!m2)b2=n2.getBoundingClientRect().top;m2++;const st=(innerHeight-b2)/4.2;n2.style.transform='translateY('+(m2*st)+'px)';qm2.textContent=qlines2[Math.min(m2-1,4)];if(m2>=5)setTimeout(()=>{n2.style.visibility='hidden'},500)};
+y2.onclick=()=>{q2.classList.remove('on');ch.classList.add('on');document.getElementById('back').focus()};
+function bloodInit(){bc.width=Math.ceil(innerWidth/6);bc.height=Math.ceil(innerHeight*.45/6);drops=[];drips=[];for(let x=1;x<bc.width;x+=2+(Math.random()*3|0))drips.push({x,len:Math.random()*6,max:5+Math.random()*bc.height*.6,v:.03+Math.random()*.1,w:Math.random()<.35?2:1})}
+function bloodFrame(){
+ const bw=bc.width,bh=bc.height;bx.clearRect(0,0,bw,bh);
+ bx.fillStyle='#8e0b22';bx.fillRect(0,0,bw,5);bx.fillStyle='#c8102e';bx.fillRect(0,0,bw,4);
+ drips.forEach(d=>{d.len+=d.v;if(d.len>=d.max){drops.push({x:d.x,y:4+d.len,v:.5+Math.random()*.3});d.len=1;d.max=5+Math.random()*bh*.6}
+  const l=d.len|0;bx.fillStyle='#c8102e';bx.fillRect(d.x,0,d.w,4+l);bx.fillStyle='#8e0b22';bx.fillRect(d.x,3+l,d.w,1)});
+ drops.forEach(p=>{p.y+=p.v;p.v+=.02;bx.fillStyle='#c8102e';bx.fillRect(p.x,p.y|0,1,2)});
+ drops=drops.filter(p=>p.y<bh);
+ if(q2.classList.contains('on'))requestAnimationFrame(bloodFrame)}
+yes.onclick=()=>{q.classList.remove('on');q2.classList.add('on');bloodInit();bloodFrame();y2.focus()};
+turn.onclick=()=>{warn.classList.remove('on');q.classList.add('on');yes.focus()};
+document.getElementById('back').onclick=()=>{ch.classList.remove('on');ck.classList.add('on');loopCake();blow.focus()};
+document.getElementById('accept').onclick=function(){
+  this.classList.add('hide');document.getElementById('load').classList.remove('hide');
+  const f=document.getElementById('fill'),m=document.getElementById('msg');let p=0;
+  const t=setInterval(()=>{p+=3;if(p>=99){p=99;clearInterval(t);m.textContent='Summoning the mafia boss husband... 99%. He is stuck at 99%.';setTimeout(()=>{f.style.width='100%';m.textContent='Forget him. You are the main character. Welcome, Wifey.';turn.classList.remove('hide');turn.focus()},1800)}else m.textContent='Summoning the mafia boss husband... '+p+'%';f.style.width=p+'%'},60);
+};
+</script>
+</body>
+</html>
